@@ -10,7 +10,7 @@ class BaseModel(models.Model):
         default=True,
         blank=False,
         verbose_name="Опубликовано",
-        help_text="Снимите галочку, чтобы " "скрыть публикацию.",
+        help_text="Снимите галочку, чтобы скрыть публикацию.",
     )
     created_at = models.DateTimeField(
         auto_now_add=True, blank=False, verbose_name="Добавлено"
@@ -83,6 +83,7 @@ class Post(BaseModel):
         null=True,
         verbose_name="Категория",
     )
+    image = models.ImageField('Фото', upload_to='posts_images', blank=True)
 
     class Meta:
         verbose_name = "публикация"
@@ -90,3 +91,23 @@ class Post(BaseModel):
 
     def __str__(self):
         return self.title
+
+
+class Comment(models.Model):
+    text = models.TextField('Написать комментарий...')
+    post = models.ForeignKey(
+        Post,
+        on_delete=models.CASCADE,
+        verbose_name='Комментарий',
+        related_name='comments'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    class Meta:
+        verbose_name = 'комментарий'
+        verbose_name_plural = 'Комментарии'
+        ordering = ('created_at',)
+
+    def __str__(self):
+        return self.text
